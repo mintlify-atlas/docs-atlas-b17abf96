@@ -1,0 +1,377 @@
+---
+title: Saved Locations API
+description: Manage user's saved favorite locations with CRUD operations
+---
+
+## Overview
+
+The Saved Locations API allows authenticated users to manage their favorite locations with full Create, Read, Update, and Delete (CRUD) functionality. All operations are user-scoped and require authentication.
+
+## Get All Saved Locations
+
+<RequestExample>
+```bash GET /api/saved_locations
+curl https://autonomous.stu.nighthawkcodingsociety.com/api/saved_locations \
+  -H "Content-Type: application/json" \
+  -H "X-Origin: client" \
+  --include-credentials
+```
+</RequestExample>
+
+Retrieves all saved locations. Results are automatically filtered to show only locations belonging to the authenticated user.
+
+### Response
+
+Returns an array of saved location objects.
+
+<ResponseField name="[].id" type="number">
+  Unique location identifier
+</ResponseField>
+
+<ResponseField name="[].user_name" type="string">
+  Display name for the location (e.g., "Home", "Office", "Gym")
+</ResponseField>
+
+<ResponseField name="[].user_address" type="string">
+  Full street address of the location
+</ResponseField>
+
+<ResponseField name="[].username" type="string">
+  Username of the location owner (matches authenticated user)
+</ResponseField>
+
+<ResponseField name="[].created_at" type="string">
+  ISO 8601 timestamp when the location was saved
+</ResponseField>
+
+### Success Response
+
+```json
+[
+  {
+    "id": 1,
+    "user_name": "Home",
+    "user_address": "123 Poway Rd, Poway, CA 92064",
+    "username": "johndoe",
+    "created_at": "2026-03-01T10:30:00Z"
+  },
+  {
+    "id": 2,
+    "user_name": "Poway High School",
+    "user_address": "15500 Espola Rd, Poway, CA 92064",
+    "username": "johndoe",
+    "created_at": "2026-03-02T14:15:00Z"
+  }
+]
+```
+
+## Create Saved Location
+
+<RequestExample>
+```bash POST /api/saved_locations
+curl -X POST https://autonomous.stu.nighthawkcodingsociety.com/api/saved_locations \
+  -H "Content-Type: application/json" \
+  -H "X-Origin: client" \
+  --include-credentials \
+  -d '{
+    "name": "Favorite Coffee Shop",
+    "address": "789 Main St, Poway, CA 92064"
+  }'
+```
+</RequestExample>
+
+Creates a new saved location for the authenticated user.
+
+### Request Body
+
+<ParamField body="name" type="string" required>
+  Display name for the location (e.g., "Home", "Work", "Gym")
+</ParamField>
+
+<ParamField body="address" type="string" required>
+  Complete street address
+</ParamField>
+
+### Response
+
+<ResponseField name="id" type="number">
+  Unique identifier for the newly created location
+</ResponseField>
+
+<ResponseField name="message" type="string">
+  Success confirmation message
+</ResponseField>
+
+### Success Response
+
+```json
+{
+  "id": 3,
+  "message": "Location saved successfully"
+}
+```
+
+### Real Implementation
+
+From `navigation/favoriteLocations/favoriteLocations.js:157-183`:
+
+```javascript
+async function createScores(inputName, inputAddress) {
+  const locationData = {
+    address: inputAddress,
+    name: inputName
+  };
+
+  try {
+    const response = await fetch(`${pythonURI}/api/saved_locations`, {
+      ...fetchOptions,
+      method: 'POST',
+      body: JSON.stringify(locationData),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to submit location: ${response.statusText}`);
+    }
+
+    const result = await response.json();
+    return (result);
+  } catch (error) {
+    console.error('Error submitting location:', error);
+    alert('Error submitting location: ' + error.message);
+    return null;
+  }
+}
+```
+
+## Update Saved Location
+
+<RequestExample>
+```bash PUT /api/saved_locations
+curl -X PUT https://autonomous.stu.nighthawkcodingsociety.com/api/saved_locations \
+  -H "Content-Type: application/json" \
+  -H "X-Origin: client" \
+  --include-credentials \
+  -d '{
+    "id": 3,
+    "name": "Updated Location Name",
+    "address": "789 Main St, Poway, CA 92064"
+  }'
+```
+</RequestExample>
+
+Updates an existing saved location. Only the location owner can perform updates.
+
+### Request Body
+
+<ParamField body="id" type="number" required>
+  Unique identifier of the location to update
+</ParamField>
+
+<ParamField body="name" type="string" required>
+  Updated display name for the location
+</ParamField>
+
+<ParamField body="address" type="string" required>
+  Updated street address
+</ParamField>
+
+### Response
+
+<ResponseField name="message" type="string">
+  Success confirmation message
+</ResponseField>
+
+<ResponseField name="id" type="number">
+  ID of the updated location
+</ResponseField>
+
+### Success Response
+
+```json
+{
+  "message": "Location updated successfully",
+  "id": 3
+}
+```
+
+### Real Implementation
+
+From `navigation/favoriteLocations/favoriteLocations.js:214-239`:
+
+```javascript
+async function updateScores(inputId, inputAddress, inputName) {
+  const scoreData = {
+    id: inputId,
+    address: inputAddress,
+    name: inputName
+  }
+
+  try {
+    const response = await fetch(`${pythonURI}/api/saved_locations`, {
+      ...fetchOptions,
+      method: 'PUT',
+      body: JSON.stringify(scoreData),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to update location: ${response.statusText}`);
+    }
+
+    const result = await response.json();
+    return (result);
+  } catch (error) {
+    console.error('Error updating location:', error);
+    alert('Error updating location: ' + error.message);
+  }
+}
+```
+
+## Delete Saved Location
+
+<RequestExample>
+```bash DELETE /api/saved_locations
+curl -X DELETE https://autonomous.stu.nighthawkcodingsociety.com/api/saved_locations \
+  -H "Content-Type: application/json" \
+  -H "X-Origin: client" \
+  --include-credentials \
+  -d '{
+    "id": 3
+  }'
+```
+</RequestExample>
+
+Deletes a saved location. Only the location owner can perform deletions.
+
+### Request Body
+
+<ParamField body="id" type="number" required>
+  Unique identifier of the location to delete
+</ParamField>
+
+### Response
+
+<ResponseField name="message" type="string">
+  Success confirmation message
+</ResponseField>
+
+### Success Response
+
+```json
+{
+  "message": "Location deleted successfully"
+}
+```
+
+### Real Implementation
+
+From `navigation/favoriteLocations/favoriteLocations.js:186-212`:
+
+```javascript
+async function deleteScores(inputId) {
+  const scoreData = {
+    id: inputId
+  }
+
+  try {
+    const response = await fetch(`${pythonURI}/api/saved_locations`, {
+      ...fetchOptions,
+      method: 'DELETE',
+      body: JSON.stringify(scoreData),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to delete location: ${response.statusText}`);
+    }
+
+    const result = await response.json();
+    return (result);
+  } catch (error) {
+    console.error('Error deleting location:', error);
+    alert('Error deleting location: ' + error.message);
+    return null;
+  }
+}
+```
+
+## User Filtering
+
+The API automatically filters locations by the authenticated user. The frontend performs additional client-side filtering:
+
+```javascript
+async function filterForUsername(scores) {
+  const currentUserResponse = await fetch(`${pythonURI}/api/user`, fetchOptions);
+  if (!currentUserResponse.ok) throw new Error('Failed to fetch current user');
+  const currentUser = await currentUserResponse.json();
+  let userName = currentUser.name;
+
+  return (scores.filter((entry) => String(entry.username) === String(userName)));
+}
+```
+
+<Note>
+  All operations require valid user authentication via cookies (`credentials: 'include'`). Unauthenticated requests will be rejected.
+</Note>
+
+## Error Responses
+
+### Authentication Error
+
+```json
+{
+  "error": "Authentication required"
+}
+```
+
+### Not Found Error
+
+```json
+{
+  "error": "Location not found"
+}
+```
+
+### Validation Error
+
+```json
+{
+  "error": "Name and address are required"
+}
+```
+
+### Permission Error
+
+```json
+{
+  "error": "You do not have permission to modify this location"
+}
+```
+
+## Use Cases
+
+<CardGroup cols={2}>
+  <Card title="Quick Route Planning" icon="route">
+    Instantly access frequently visited locations for rapid route calculations
+  </Card>
+  
+  <Card title="Personalized Navigation" icon="user">
+    Build a custom library of important places tailored to your daily routine
+  </Card>
+  
+  <Card title="Time Savings" icon="clock">
+    Avoid repeatedly entering the same addresses for common destinations
+  </Card>
+  
+  <Card title="Location Organization" icon="folder">
+    Categorize and manage locations with custom names and descriptions
+  </Card>
+</CardGroup>
+
+## Integration with Features
+
+The Saved Locations API powers the [Favorite Locations](/features/favorite-locations) feature, providing:
+
+- Grid-based UI for browsing saved locations
+- Modal popups for adding and editing locations
+- Inline editing capabilities
+- One-click deletion with confirmation
+- Automatic synchronization with the backend

@@ -71,8 +71,10 @@
             "group": "API Endpoints",
             "pages": [
               "api/overview",
+              "api/authentication",
               "api/routes",
               "api/locations",
+              "api/saved-locations",
               "api/incidents"
             ]
           }
