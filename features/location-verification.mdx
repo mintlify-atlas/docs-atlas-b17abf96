@@ -1,0 +1,287 @@
+---
+title: 'Location Verification'
+description: 'Verify user location and submit information for account qualification in Poway'
+---
+
+# Location Verification
+
+The Location Verification feature allows users to submit their information to verify they live in Poway and qualify for an account. Submissions are reviewed within 3 business days.
+
+## Overview
+
+This feature provides a streamlined process for users to:
+- Submit their personal information
+- Verify their Poway residency
+- View all submitted entries
+- Receive email confirmation upon qualification
+
+## How to Use
+
+<Steps>
+  <Step title="Enter Your Name">
+    Fill in your full name in the Name field.
+  </Step>
+  
+  <Step title="Provide Email Address">
+    Enter a valid email address where you'll receive account qualification notifications.
+  </Step>
+  
+  <Step title="Enter Your Address">
+    Provide your complete Poway address for verification purposes.
+  </Step>
+  
+  <Step title="Submit Information">
+    Click the "Submit" button to send your information for review.
+  </Step>
+  
+  <Step title="Wait for Confirmation">
+    You will be emailed within 3 business days if you qualify for an account.
+  </Step>
+</Steps>
+
+## API Integration
+
+The verification system uses the following API endpoint:
+
+```javascript
+const API_BASE = 'https://autonomous.stu.nighthawkcodingsociety.com/api';
+```
+
+### Submit Entry
+
+```javascript
+const res = await fetch(`${API_BASE}/entries`, {
+  method: 'POST',
+  mode: 'cors',
+  cache: 'default',
+  credentials: 'include',
+  headers: {
+    'Content-Type': 'application/json'
+  },
+  body: JSON.stringify({ name, email, address })
+});
+```
+
+### Request Parameters
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `name` | string | Yes | Full name of the applicant |
+| `email` | string | Yes | Valid email address |
+| `address` | string | Yes | Complete Poway address |
+
+## Form Handling
+
+The form includes client-side validation and submission handling:
+
+```javascript
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const name = document.getElementById('name').value;
+  const email = document.getElementById('email').value;
+  const address = document.getElementById('address').value;
+
+  const res = await fetch(`${API_BASE}/entries`, {
+    ...fetchOptions,
+    method: 'POST',
+    body: JSON.stringify({ name, email, address })
+  });
+
+  const data = await res.json();
+  if (!res.ok) {
+    message.textContent = data.error || 'Failed to submit entry.';
+  } else {
+    message.textContent = 'Entry submitted successfully!';
+    form.reset();
+  }
+});
+```
+
+<Info>
+  The form automatically resets after successful submission, allowing you to submit another entry if needed.
+</Info>
+
+## Viewing Entries
+
+Users can view all submitted entries using the "View All Entries" button:
+
+```javascript
+viewEntriesBtn.addEventListener('click', async () => {
+  entries.innerHTML = '';
+  message.textContent = '';
+
+  const res = await fetch(`${API_BASE}/entries`, fetchOptions);
+  const data = await res.json();
+
+  if (!res.ok) {
+    message.textContent = data.error || 'Unable to fetch entries.';
+    return;
+  }
+
+  if (!data.length) {
+    entries.innerHTML = '<p>No entries found.</p>';
+    return;
+  }
+
+  entries.innerHTML = '<h3>All Entries</h3>';
+  data.forEach(entry => {
+    const div = document.createElement('div');
+    div.className = 'entry';
+    div.innerHTML = `<strong>${entry.name}</strong><br>${entry.email}<br>${entry.address}`;
+    entries.appendChild(div);
+  });
+});
+```
+
+## UI Components
+
+<CardGroup cols={2}>
+  <Card title="Submission Form" icon="file-lines">
+    Clean, user-friendly form with input validation
+  </Card>
+  
+  <Card title="Real-time Feedback" icon="message">
+    Immediate success or error messages after submission
+  </Card>
+  
+  <Card title="Entry Display" icon="list">
+    View all submitted entries in organized format
+  </Card>
+  
+  <Card title="Responsive Design" icon="mobile">
+    Mobile-friendly interface with clean styling
+  </Card>
+</CardGroup>
+
+### Form Structure
+
+```html
+<form id="entryForm">
+  <h2>Submit Your Information for Account Qualification. You will be emailed within 3 business days if you live in Poway, and qualify for an account</h2>
+
+  <input type="text" id="name" placeholder="Name" required>
+  <input type="email" id="email" placeholder="Email" required>
+  <input type="text" id="address" placeholder="Address" required>
+
+  <button type="submit">Submit</button>
+  <button type="button" id="viewEntries">View All Entries</button>
+
+  <div id="message"></div>
+</form>
+```
+
+## Styling
+
+The interface features a modern, clean design:
+
+```css
+form, .entries-container {
+  background: #fff;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  max-width: 500px;
+  margin: auto;
+}
+
+button {
+  background-color: #00796b;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #005b4f;
+}
+
+.entry {
+  margin-top: 10px;
+  padding: 10px;
+  background: #f0f0f0;
+  border-left: 4px solid #00796b;
+}
+```
+
+<Note>
+  The form uses HTML5 validation with the `required` attribute on all input fields, ensuring data completeness before submission.
+</Note>
+
+## Error Handling
+
+<Accordion title="Submission Errors">
+  If submission fails, the error message is displayed in red text:
+  ```javascript
+  if (!res.ok) {
+    message.textContent = data.error || 'Failed to submit entry.';
+  }
+  ```
+</Accordion>
+
+<Accordion title="Fetch Errors">
+  When unable to retrieve entries:
+  ```javascript
+  if (!res.ok) {
+    message.textContent = data.error || 'Unable to fetch entries.';
+    return;
+  }
+  ```
+</Accordion>
+
+<Accordion title="Empty Results">
+  Gracefully handles cases with no entries:
+  ```javascript
+  if (!data.length) {
+    entries.innerHTML = '<p>No entries found.</p>';
+    return;
+  }
+  ```
+</Accordion>
+
+## CORS Configuration
+
+The API supports cross-origin requests:
+
+```javascript
+const fetchOptions = {
+  method: 'GET',
+  mode: 'cors',
+  cache: 'default',
+  credentials: 'include',
+  headers: {
+    'Content-Type': 'application/json'
+  }
+};
+```
+
+<Warning>
+  Credentials are included in requests to maintain session state. Ensure your browser allows cookies from the API domain.
+</Warning>
+
+## Response Handling
+
+Successful submission provides immediate feedback:
+
+```javascript
+const data = await res.json();
+if (!res.ok) {
+  message.textContent = data.error || 'Failed to submit entry.';
+} else {
+  message.textContent = 'Entry submitted successfully!';
+  form.reset();
+}
+```
+
+## Entry Display Format
+
+Each entry is displayed with formatted information:
+
+```javascript
+data.forEach(entry => {
+  const div = document.createElement('div');
+  div.className = 'entry';
+  div.innerHTML = `<strong>${entry.name}</strong><br>${entry.email}<br>${entry.address}`;
+  entries.appendChild(div);
+});
+```

@@ -1,0 +1,317 @@
+---
+title: 'Traffic Reporting'
+description: 'Report and view traffic incidents in real-time to help the community stay informed'
+---
+
+# Traffic Reporting
+
+The Traffic Reporting feature enables users to submit traffic incidents and view recent reports from the community, helping everyone stay informed about current road conditions.
+
+## Overview
+
+This collaborative feature allows users to:
+- Report traffic incidents in real-time
+- View recent incidents from other users
+- Provide detailed information about road hazards
+- Help the community make informed routing decisions
+
+## How to Use
+
+<Steps>
+  <Step title="Enter Location">
+    Specify the street or intersection where the incident occurred.
+  </Step>
+  
+  <Step title="Specify Incident Type">
+    Describe the type of incident (e.g., accident, blockage, construction, hazard).
+  </Step>
+  
+  <Step title="Add Details (Optional)">
+    Provide additional information about the incident in the details field.
+  </Step>
+  
+  <Step title="Submit Report">
+    Click the "Submit Incident" button to share the report with the community.
+  </Step>
+  
+  <Step title="View Recent Incidents">
+    Scroll down to see a list of recent incidents reported by other users.
+  </Step>
+</Steps>
+
+## API Integration
+
+The reporting system uses the following API endpoint:
+
+```javascript
+const API_URL = 'https://autonomous.stu.nighthawkcodingsociety.com/api/incidents';
+```
+
+### Submit Incident (POST)
+
+```javascript
+document.getElementById('incidentForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const location = document.getElementById('location').value;
+  const type = document.getElementById('type').value;
+  const details = document.getElementById('details').value;
+
+  const res = await fetch('https://autonomous.stu.nighthawkcodingsociety.com/api/incidents', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ location, type, details })
+  });
+
+  const data = await res.json();
+  document.getElementById('statusMessage').innerText = data.message || 'Incident reported.';
+  document.getElementById('incidentForm').reset();
+  loadIncidents(); // refresh list
+});
+```
+
+### Request Parameters
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `location` | string | Yes | Street or intersection of the incident |
+| `type` | string | Yes | Type of incident (accident, blockage, etc.) |
+| `details` | string | No | Additional information about the incident |
+
+### Load Incidents (GET)
+
+```javascript
+async function loadIncidents() {
+  const res = await fetch('https://autonomous.stu.nighthawkcodingsociety.com/api/incidents');
+  const data = await res.json();
+
+  const list = document.getElementById('incidentList');
+  list.innerHTML = '';
+  data.forEach((incident) => {
+    list.innerHTML += `<li><strong>${incident.type}</strong> at <em>${incident.location}</em><br>${incident.details || ''}</li>`;
+  });
+}
+
+loadIncidents();
+```
+
+<Info>
+  The incident list is automatically loaded when the page first loads and refreshes after each new submission.
+</Info>
+
+## UI Components
+
+<CardGroup cols={2}>
+  <Card title="Report Form" icon="file-pen">
+    Clean submission form with required and optional fields
+  </Card>
+  
+  <Card title="Status Messages" icon="circle-info">
+    Real-time feedback on submission success
+  </Card>
+  
+  <Card title="Incident List" icon="list-ul">
+    Organized display of recent community reports
+  </Card>
+  
+  <Card title="Auto-refresh" icon="arrows-rotate">
+    List updates automatically after new submissions
+  </Card>
+</CardGroup>
+
+### Form Structure
+
+```html
+<div class="report-container">
+  <h2 class="title">🚦 Report Traffic Incident</h2>
+  <form id="incidentForm">
+    <input type="text" id="location" placeholder="Enter Street or Intersection" required>
+    <input type="text" id="type" placeholder="Type of Incident (e.g., accident, blockage)" required>
+    <textarea id="details" placeholder="Optional details..." rows="3"></textarea>
+    <button type="submit">Submit Incident</button>
+  </form>
+  <div id="statusMessage"></div>
+</div>
+```
+
+## Incident Display
+
+### Recent Incidents Section
+
+```html
+<div class="incidents-display">
+  <h3>📍 Recent Incidents</h3>
+  <ul id="incidentList"></ul>
+</div>
+```
+
+### Dynamic List Generation
+
+Incidents are rendered with type, location, and details:
+
+```javascript
+data.forEach((incident) => {
+  list.innerHTML += `<li><strong>${incident.type}</strong> at <em>${incident.location}</em><br>${incident.details || ''}</li>`;
+});
+```
+
+<Note>
+  Optional details are only displayed if provided, keeping the list clean when additional information isn't available.
+</Note>
+
+## Styling
+
+The interface features a modern, accessible design:
+
+```css
+.report-container, .incidents-display {
+  max-width: 600px;
+  margin: 20px auto;
+  background: #f9f9f9;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+  font-family: Arial, sans-serif;
+}
+
+input, textarea {
+  width: 100%;
+  margin: 8px 0;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+button {
+  background-color: #007bff;
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #0056b3;
+}
+```
+
+### Incident List Styling
+
+```css
+ul {
+  list-style-type: none;
+  padding-left: 0;
+}
+
+li {
+  margin: 8px 0;
+  background: #eee;
+  padding: 10px;
+  border-radius: 8px;
+}
+```
+
+## Form Validation
+
+The form uses HTML5 validation:
+
+<Accordion title="Required Fields">
+  Both location and type fields are marked as required:
+  ```html
+  <input type="text" id="location" placeholder="Enter Street or Intersection" required>
+  <input type="text" id="type" placeholder="Type of Incident (e.g., accident, blockage)" required>
+  ```
+</Accordion>
+
+<Accordion title="Optional Details">
+  The details field allows users to provide additional context without being mandatory:
+  ```html
+  <textarea id="details" placeholder="Optional details..." rows="3"></textarea>
+  ```
+</Accordion>
+
+## Response Handling
+
+### Submission Feedback
+
+```javascript
+const data = await res.json();
+document.getElementById('statusMessage').innerText = data.message || 'Incident reported.';
+document.getElementById('incidentForm').reset();
+loadIncidents();
+```
+
+<Info>
+  After successful submission:
+  1. A status message is displayed
+  2. The form is automatically reset
+  3. The incident list refreshes to show the new report
+</Info>
+
+## Common Incident Types
+
+While the type field accepts any text, common incident types include:
+
+<CardGroup cols={2}>
+  <Card title="Accident" icon="car-burst">
+    Vehicle collisions or crashes
+  </Card>
+  
+  <Card title="Blockage" icon="road-barrier">
+    Road closures or lane blockages
+  </Card>
+  
+  <Card title="Construction" icon="person-digging">
+    Active construction zones
+  </Card>
+  
+  <Card title="Hazard" icon="triangle-exclamation">
+    Road hazards like debris or potholes
+  </Card>
+  
+  <Card title="Congestion" icon="cars">
+    Heavy traffic or congestion
+  </Card>
+  
+  <Card title="Weather" icon="cloud-rain">
+    Weather-related conditions
+  </Card>
+</CardGroup>
+
+## Data Structure
+
+Incident objects contain:
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `location` | string | Street or intersection |
+| `type` | string | Incident category |
+| `details` | string | Optional additional information |
+
+## Best Practices
+
+<Warning>
+  When reporting incidents:
+  - Be specific about the location
+  - Use clear, descriptive incident types
+  - Include relevant details that help other drivers
+  - Only report current, active incidents
+</Warning>
+
+## Automatic Page Load
+
+Incidents are loaded immediately when the page is accessed:
+
+```javascript
+loadIncidents();
+```
+
+This ensures users always see the most recent community reports upon arrival.
+
+## Community Impact
+
+The Traffic Reporting feature creates a collaborative environment where:
+- Users help each other avoid delays
+- Real-time information improves route planning
+- The community stays informed about road conditions
+- Shared knowledge enhances overall navigation efficiency

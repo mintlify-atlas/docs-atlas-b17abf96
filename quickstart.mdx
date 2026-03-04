@@ -1,80 +1,293 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: Quickstart Guide
+description: Get started with Poway Auto in minutes - from verification to your first route
 ---
 
-## Get started in three steps
+# Quickstart Guide
 
-Get your documentation site running locally and make your first customization.
+This guide will help you get up and running with Poway Auto quickly. Follow these steps to access the platform, verify your location, and find your first optimized route.
 
-### Step 1: Set up your local environment
+## Prerequisites
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
+Before you begin, ensure you have:
+
+- A modern web browser with JavaScript enabled
+- Location services enabled (for automatic position detection)
+- A valid Poway, California address for account qualification
+- Internet connection for real-time traffic data
+
+<Warning>
+Poway Auto requires location verification before full access is granted. Make sure you have a valid Poway address ready.
+</Warning>
+
+## Step 1: Access the Live Site
+
+Navigate to the Poway Auto application:
+
+**https://ahaanv19.github.io/QAV_Frontend/**
+
+The homepage displays:
+- Hero section with Lottie animation
+- Interactive map showing your current location
+- Navigation menu with all available features
+
+<Info>
+When you first visit, your browser may ask for location permissions. Allow access for the best experience.
+</Info>
+
+## Step 2: Submit Location Verification
+
+To qualify for a Poway Auto account, you need to verify your residency.
+
+<Steps>
+  <Step title="Navigate to Verification">
+    Click on "✅ Location Verification" from the Poway Auto Menu dropdown on the homepage, or go directly to:
     
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
+    **https://ahaanv19.github.io/QAV_Frontend/verify/**
+  </Step>
+  
+  <Step title="Complete the Form">
+    Fill out the verification form with your information:
     
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 2: Deploy your changes
-
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
+    ```html
+    Name:    [Your full name]
+    Email:   [Your email address]
+    Address: [Your Poway address]
+    ```
     
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+    <Tip>
+    Use your actual residential address in Poway to ensure qualification approval.
+    </Tip>
+  </Step>
+  
+  <Step title="Submit and Wait">
+    Click the **Submit** button. You'll see a confirmation message:
+    
+    "Entry submitted successfully!"
+    
+    You will be emailed within 3 business days if you qualify for an account.
+  </Step>
+</Steps>
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+### Verification API Details
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+The form submits data to the backend API:
 
-### Step 3: Go live
+```javascript
+const API_BASE = 'https://autonomous.stu.nighthawkcodingsociety.com/api';
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+const response = await fetch(`${API_BASE}/entries`, {
+  method: 'POST',
+  mode: 'cors',
+  credentials: 'include',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ name, email, address })
+});
+```
 
-## Next steps
+## Step 3: Find Your First Route
 
-Now that you have your docs running, explore these key features:
+Once familiar with the interface, try the Traffic-Aware Route Finder:
 
-<CardGroup cols={2}>
+<Steps>
+  <Step title="Open Route Finder">
+    From the menu, select "🗺️ Find Best Route" or navigate to:
+    
+    **https://ahaanv19.github.io/QAV_Frontend/route/**
+  </Step>
+  
+  <Step title="Enter Your Trip Details">
+    Fill in the route form:
+    
+    - **Origin**: Starting location (e.g., "Poway High School")
+    - **Destination**: Where you want to go (e.g., "Qualcomm Stadium")
+    - **Travel Mode**: Select from Driving, Walking, Bicycling, or Transit
+  </Step>
+  
+  <Step title="Get Route Recommendations">
+    Click **Find Routes** to receive traffic-aware routing:
+    
+    The system returns:
+    - Multiple route options
+    - Total distance for each route
+    - Traffic-adjusted duration estimates
+    - Turn-by-turn directions
+    - Interactive map visualization
+  </Step>
+</Steps>
 
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
+### Example Route Request
 
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
+```javascript
+const response = await fetch(`${apiUrl}/api/get_routes`, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    origin: 'Poway High School',
+    destination: 'Qualcomm Stadium',
+    mode: 'driving'
+  })
+});
+```
 
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
+### Understanding Route Results
 
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
+The response includes detailed routing information:
 
-</CardGroup>
+```json
+[
+  {
+    "total_distance": "15.3 miles",
+    "total_duration": "22 mins",
+    "traffic_adjusted_duration": "28 mins",
+    "geometry": "encoded_polyline_string",
+    "details": [
+      {
+        "instruction": "Head north on Poway Rd",
+        "distance": "0.5 mi",
+        "duration": "2 mins"
+      }
+    ]
+  }
+]
+```
 
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+Route estimates are dynamically adjusted using real traffic data from Poway's dataset. The first route (blue line) is typically the fastest option.
 </Note>
+
+## Step 4: Explore Additional Features
+
+### Favorite Locations
+
+Save frequently visited places for quick access:
+
+**https://ahaanv19.github.io/QAV_Frontend/favoriteLocations/**
+
+- Click **New** to add a location
+- Store home, work, school, or other common destinations
+- Use saved locations in route planning
+
+### Daily Routine Planner
+
+Create a comprehensive schedule for your entire day:
+
+**https://ahaanv19.github.io/QAV_Frontend/routine/**
+
+<Steps>
+  <Step title="Add a Route to Your Schedule">
+    - Select a time slot (0:00 AM - 11:00 PM)
+    - Enter start location and destination
+    - Click **➕ Add Route**
+  </Step>
+  
+  <Step title="Organize with Drag and Drop">
+    Routes can be dragged between time slots to reorganize your day. The schedule persists in browser localStorage.
+  </Step>
+  
+  <Step title="View Current Route">
+    Click **Show Current Hour Route** to display routing for your current time slot on the map.
+  </Step>
+</Steps>
+
+### Report Hazards
+
+Help the community by reporting traffic incidents:
+
+**https://ahaanv19.github.io/QAV_Frontend/hazard/**
+
+```javascript
+await fetch('https://autonomous.stu.nighthawkcodingsociety.com/api/incidents', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    location: 'Poway Rd & Community Rd',
+    type: 'accident',
+    details: 'Minor fender bender, right lane blocked'
+  })
+});
+```
+
+## Interactive Map Features
+
+All Poway Auto pages use Leaflet.js for mapping:
+
+- **Auto-location**: Map centers on your current position
+- **Pan and Zoom**: Navigate the map freely
+- **Route Visualization**: Blue polylines show recommended routes
+- **Markers**: See start and end points clearly
+- **Turn-by-Turn**: Click route for detailed directions
+
+<CodeGroup>
+```javascript Map Initialization
+const map = L.map('map').setView([32.7157, -117.1611], 12);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '© OpenStreetMap contributors'
+}).addTo(map);
+```
+
+```javascript Geolocation Detection
+if (navigator.geolocation) {
+  navigator.geolocation.getCurrentPosition(position => {
+    const lat = position.coords.latitude;
+    const lon = position.coords.longitude;
+    map.setView([lat, lon], 13);
+  });
+}
+```
+</CodeGroup>
+
+## Navigation Menu
+
+All features are accessible from the homepage dropdown menu:
+
+```html
+<details>
+  <summary>📌 Poway Auto Menu</summary>
+  <div>
+    <a href="/QAV_Frontend/verify/">✅ Location Verification</a>
+    <a href="/QAV_Frontend/route/">🗺️ Find Best Route</a>
+    <a href="/QAV_Frontend/favoriteLocations/">⭐ Favorite Locations</a>
+    <a href="/QAV_Frontend/routine/">📅 Daily Routine</a>
+    <a href="/QAV_Frontend/hazard/">⚠️ Report a Hazard</a>
+  </div>
+</details>
+```
+
+## Tips for Best Results
+
+<Accordion title="Getting Accurate Routes">
+  - Use complete addresses or well-known landmarks
+  - Include city names for destinations outside Poway
+  - Check multiple route options during peak traffic hours
+  - Select appropriate travel mode for your journey
+</Accordion>
+
+<Accordion title="Browser Compatibility">
+  Poway Auto works best with:
+  - Chrome 90+
+  - Firefox 88+
+  - Safari 14+
+  - Edge 90+
+  
+  Ensure JavaScript and cookies are enabled.
+</Accordion>
+
+<Accordion title="Privacy and Data">
+  - Location data is used only for routing
+  - Daily routines are stored locally in your browser
+  - API requests include credentials for authenticated features
+  - No tracking beyond necessary functionality
+</Accordion>
+
+## Next Steps
+
+Now that you're up and running:
+
+1. **Explore All Features**: Try each menu option to discover capabilities
+2. **Build Your Routine**: Set up your daily schedule for automated routing
+3. **Save Favorites**: Add common locations for faster trip planning
+4. **Stay Updated**: Check reported incidents before your commute
+
+For development and deployment information, see the [Deployment Guide](/deployment).

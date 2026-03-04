@@ -1,0 +1,158 @@
+---
+title: Map Integration
+description: Leaflet map implementation with OpenStreetMap tiles, markers, and geolocation
+---
+
+## Overview
+
+Poway Auto uses [Leaflet.js](https://leafletjs.com/) as the core mapping library with OpenStreetMap tiles for rendering interactive maps. The integration provides real-time geolocation, marker placement, and custom map styling.
+
+## Leaflet Setup
+
+The map is initialized with a default view centered on San Diego coordinates:
+
+```javascript navigation/findBestRoute/map.js
+const map = L.map('map').setView([32.7157, -117.1611], 12);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '&copy; OpenStreetMap contributors',
+}).addTo(map);
+```
+
+### Map Container
+
+The HTML container requires specific styling for proper rendering:
+
+```css index.md
+#map {
+  height: 400px;
+  margin-top: 20px;
+  border-radius: 10px;
+  border: 2px solid #add8e6;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+```
+
+## Geolocation Integration
+
+The application automatically centers the map on the user's current location using the browser's Geolocation API:
+
+```javascript index.md
+if (navigator.geolocation) {
+  navigator.geolocation.getCurrentPosition(
+    (position) => {
+      const { latitude, longitude } = position.coords;
+      map.setView([latitude, longitude], 13);
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '© OpenStreetMap contributors'
+      }).addTo(map);
+
+      L.marker([latitude, longitude]).addTo(map)
+        .bindPopup('You are here!')
+        .openPopup();
+    },
+    () => {
+      alert('Location access denied. Defaulting to Paris.');
+    },
+    { enableHighAccuracy: true }
+  );
+}
+```
+
+<Note>
+  The `enableHighAccuracy` option requests GPS-level precision for better location tracking.
+</Note>
+
+## Marker Placement
+
+Markers are added to the map with custom popups that automatically open:
+
+```javascript
+L.marker([latitude, longitude]).addTo(map)
+  .bindPopup('You are here!')
+  .openPopup();
+```
+
+## OpenStreetMap Tiles
+
+The tile layer configuration uses OpenStreetMap's free tile service:
+
+<CodeGroup>
+```javascript Basic Configuration
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '&copy; OpenStreetMap contributors',
+}).addTo(map);
+```
+
+```javascript With Max Zoom
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19,
+  attribution: '© OpenStreetMap contributors'
+}).addTo(map);
+```
+</CodeGroup>
+
+### Tile URL Parameters
+
+- `{s}`: Subdomain (a, b, or c) for load distribution
+- `{z}`: Zoom level (0-19)
+- `{x}`, `{y}`: Tile coordinates
+
+## Dynamic Map Updates
+
+The map view can be updated dynamically based on user location:
+
+```javascript navigation/findBestRoute/map.js
+if (navigator.geolocation) {
+  navigator.geolocation.getCurrentPosition(position => {
+    const lat = position.coords.latitude;
+    const lon = position.coords.longitude;
+    map.setView([lat, lon], 13);
+  });
+}
+```
+
+## Best Practices
+
+<AccordionGroup>
+  <Accordion title="Initialize after DOM ready">
+    Always initialize the map after the DOM is fully loaded:
+    ```javascript
+    document.addEventListener('DOMContentLoaded', function() {
+      const map = L.map('map');
+      // ... rest of configuration
+    });
+    ```
+  </Accordion>
+
+  <Accordion title="Handle location errors">
+    Provide fallback behavior when geolocation fails:
+    ```javascript
+    navigator.geolocation.getCurrentPosition(
+      successCallback,
+      () => {
+        alert('Location access denied. Defaulting to Paris.');
+      },
+      { enableHighAccuracy: true }
+    );
+    ```
+  </Accordion>
+
+  <Accordion title="Set appropriate zoom levels">
+    - City view: zoom level 12-13
+    - Street view: zoom level 15-17
+    - Building view: zoom level 18-19
+  </Accordion>
+</AccordionGroup>
+
+## Related Components
+
+<CardGroup cols={2}>
+  <Card title="Routing Engine" icon="route" href="/components/routing-engine">
+    Learn how routes are calculated and rendered on the map
+  </Card>
+  <Card title="Location Manager" icon="location-dot" href="/components/location-manager">
+    Manage geocoding and location storage
+  </Card>
+</CardGroup>

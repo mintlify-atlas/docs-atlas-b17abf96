@@ -1,0 +1,595 @@
+---
+title: Deployment Guide
+description: Deploy Poway Auto to GitHub Pages and set up local development environment
+---
+
+# Deployment Guide
+
+This guide covers deploying the Poway Auto Jekyll site to GitHub Pages and setting up a local development environment for testing and customization.
+
+## GitHub Pages Deployment
+
+Poway Auto is configured for automatic deployment to GitHub Pages using GitHub Actions.
+
+### Current Deployment
+
+The site is already deployed at:
+
+**https://ahaanv19.github.io/QAV_Frontend/**
+
+- **Repository**: `Ahaanv19/QAV_Frontend`
+- **Branch**: `main`
+- **Base URL**: `/QAV_Frontend`
+- **Theme**: `jekyll/minima` (dark skin)
+
+### GitHub Actions Workflow
+
+Deployment is automated via `.github/workflows/jekyll-gh-pages.yml`:
+
+```yaml
+name: Deploy Jekyll with GitHub Pages dependencies preinstalled
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v3
+        
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.1'
+          bundler-cache: true
+          
+      - name: Install Jekyll and dependencies
+        run: |
+          gem install bundler
+          bundle install
+          
+      - name: Install Python dependencies
+        run: |
+          python -m venv venv
+          source venv/bin/activate
+          pip install -r requirements.txt
+          
+      - name: Execute conversion script
+        run: |
+          source venv/bin/activate
+          python scripts/convert_notebooks.py
+          
+      - name: Build with Jekyll
+        run: bundle exec jekyll build
+        
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+```
+
+<Steps>
+  <Step title="Automatic Trigger">
+    Every push to the `main` branch automatically triggers the workflow.
+  </Step>
+  
+  <Step title="Build Process">
+    The workflow:
+    - Installs Ruby 3.1 and Jekyll dependencies
+    - Sets up Python virtual environment
+    - Converts Jupyter notebooks to Markdown
+    - Builds the Jekyll site
+  </Step>
+  
+  <Step title="Deployment">
+    The built site is deployed to GitHub Pages with proper permissions and artifact handling.
+  </Step>
+</Steps>
+
+<Info>
+Deployment typically completes within 2-3 minutes after pushing changes.
+</Info>
+
+### Manual Deployment Trigger
+
+You can also trigger deployment manually:
+
+1. Navigate to **Actions** tab in the GitHub repository
+2. Select **Deploy Jekyll with GitHub Pages**
+3. Click **Run workflow**
+4. Choose the `main` branch and click **Run workflow**
+
+## Local Development Setup
+
+Set up Poway Auto locally for development and testing.
+
+### Prerequisites
+
+<CardGroup cols={2}>
+  <Card title="Ruby" icon="gem">
+    Ruby 3.1 or higher
+    ```bash
+    ruby --version
+    ```
+  </Card>
+  
+  <Card title="Bundler" icon="box">
+    Gem package manager
+    ```bash
+    gem install bundler
+    ```
+  </Card>
+  
+  <Card title="Python" icon="python">
+    Python 3.8+ with pip
+    ```bash
+    python --version
+    ```
+  </Card>
+  
+  <Card title="Git" icon="code-branch">
+    Version control
+    ```bash
+    git --version
+    ```
+  </Card>
+</CardGroup>
+
+### Installation Steps
+
+<Steps>
+  <Step title="Clone the Repository">
+    ```bash
+    git clone https://github.com/Ahaanv19/QAV_Frontend.git
+    cd QAV_Frontend
+    ```
+  </Step>
+  
+  <Step title="Install Ruby Dependencies">
+    The project uses a Gemfile to manage Jekyll dependencies:
+    
+    ```ruby Gemfile
+    source "https://rubygems.org"
+    
+    gem "github-pages", group: :jekyll_plugins
+    gem "webrick", "~> 1.7"
+    gem "execjs", "~> 2.8"
+    ```
+    
+    Install gems:
+    ```bash
+    bundle install
+    ```
+  </Step>
+  
+  <Step title="Install Python Dependencies">
+    For Jupyter notebook conversion and data processing:
+    
+    ```txt requirements.txt
+    nbconvert
+    nbformat
+    pyyaml
+    notebook
+    requests
+    python-dotenv
+    pandas
+    seaborn
+    scikit-learn
+    progress
+    ```
+    
+    Install with pip:
+    ```bash
+    pip install -r requirements.txt
+    # Or use virtual environment
+    python -m venv venv
+    source venv/bin/activate  # On Windows: venv\Scripts\activate
+    pip install -r requirements.txt
+    ```
+  </Step>
+  
+  <Step title="Convert Notebooks (if applicable)">
+    If you have Jupyter notebooks in `_notebooks/`:
+    
+    ```bash
+    make convert
+    ```
+    
+    This runs the conversion script to generate Markdown posts.
+  </Step>
+</Steps>
+
+## Running the Development Server
+
+The Makefile provides convenient commands for local development.
+
+### Default Server
+
+Start the Jekyll development server:
+
+```bash
+make
+# Or explicitly:
+make server
+```
+
+This command:
+- Stops any existing server on the port
+- Converts Jupyter notebooks to Markdown
+- Starts Jekyll server on `http://127.0.0.1:4887/flocker_frontend/`
+- Watches for file changes and auto-regenerates
+
+<Note>
+The default port is `4887`. The server URL will be displayed in the terminal output.
+</Note>
+
+### Custom Port
+
+Run on a different port:
+
+```bash
+make PORT=4000
+```
+
+### Server Output
+
+You'll see output like:
+
+```bash
+Stopping server...
+Converting notebooks...
+Starting server...
+Server PID: 12345
+Terminal logging starting, watching server...
+Server started in 3 seconds
+```
+
+Access the site at the URL shown in the logs.
+
+## Makefile Commands
+
+The Makefile includes several useful targets:
+
+<CodeGroup>
+```bash Start Server
+make
+# or
+make server
+# Starts development server with auto-reload
+```
+
+```bash Convert Notebooks
+make convert
+# Converts all .ipynb files in _notebooks/ to Markdown
+```
+
+```bash CSP Mode
+make csp
+# Compiles only CSP content from _notebooks/CSP/
+```
+
+```bash Clean Build
+make clean
+# Removes:
+# - Converted notebook files (*_IPYNB_2_.md)
+# - GitHub issue files (*_GithubIssue_.md)
+# - Empty directories in _posts/
+# - _site directory
+```
+
+```bash Stop Server
+make stop
+# Stops Jekyll server and logging processes
+# Removes log file
+```
+</CodeGroup>
+
+### Makefile Configuration
+
+Key variables in the Makefile:
+
+```makefile
+PORT ?= 4887                    # Default development port
+REPO_NAME ?= flocker_frontend   # Repository name for URLs
+LOG_FILE = /tmp/jekyll$(PORT).log
+```
+
+## Jekyll Configuration
+
+The `_config.yml` file controls site settings:
+
+```yaml
+title: Poway Auto
+description: "An online program to find the best and most optimible route for traveling to Qualcomm"
+owner_name: Ahaan Vaidyanathan
+github_username: Ahaanv19
+github_repo: "QAV_Frontend"
+baseurl: "/QAV_Frontend"
+future: true
+remote_theme: jekyll/minima
+minima:
+  skin: dark
+plugins:
+  - jekyll-remote-theme
+header_pages:
+  - /search
+  - /about
+  - /blogs
+  - /Readme4yml
+```
+
+### Important Configuration Options
+
+<Accordion title="baseurl">
+  Set to `/QAV_Frontend` for GitHub Pages deployment. 
+  
+  For local development, Jekyll automatically handles this. All asset paths use `{{site.baseurl}}` for portability.
+</Accordion>
+
+<Accordion title="remote_theme">
+  Uses `jekyll/minima` with dark skin. Alternative themes are commented out:
+  - `pages-themes/midnight`
+  - `pages-themes/dinky`
+  - `pages-themes/minimal`
+  - `pages-themes/cayman`
+  - `pages-themes/time-machine`
+  
+  Uncomment to switch themes.
+</Accordion>
+
+<Accordion title="future: true">
+  Allows posts with future dates to be published. Useful during development.
+</Accordion>
+
+## Build Commands
+
+### Production Build
+
+Build the site for production:
+
+```bash
+bundle exec jekyll build
+```
+
+Output is generated in `_site/` directory.
+
+### Development Build with Watch
+
+```bash
+bundle exec jekyll serve -H 127.0.0.1 -P 4887
+```
+
+Options:
+- `-H 127.0.0.1`: Bind to localhost
+- `-P 4887`: Port number
+- Auto-regenerates on file changes
+- Live reload available
+
+### Build with Drafts
+
+```bash
+bundle exec jekyll serve --drafts
+```
+
+Includes posts from `_drafts/` folder.
+
+## Project Structure
+
+Understanding the directory layout:
+
+```
+QAV_Frontend/
+├── _config.yml           # Jekyll configuration
+├── _data/                # YAML data files
+├── _includes/            # Reusable HTML components
+├── _layouts/             # Page templates
+├── _notebooks/           # Jupyter notebooks (converted to posts)
+├── _posts/               # Blog posts and documentation
+├── _sass/                # Sass stylesheets
+├── assets/
+│   └── js/
+│       └── api/
+│           └── config.js # API endpoint configuration
+├── navigation/           # Feature pages
+│   ├── verify.html       # Location verification
+│   ├── dailyroutine.html # Schedule planner
+│   ├── traffic.html      # Hazard reporting
+│   ├── findBestRoute/    # Route finder
+│   └── favoriteLocations/ # Saved locations
+├── index.md              # Homepage
+├── Gemfile               # Ruby dependencies
+├── requirements.txt      # Python dependencies
+├── Makefile              # Build automation
+└── .github/
+    └── workflows/
+        └── jekyll-gh-pages.yml # CI/CD pipeline
+```
+
+## API Configuration
+
+The frontend connects to backend APIs defined in `assets/js/api/config.js`:
+
+```javascript
+export var pythonURI;
+if (location.hostname === "localhost") {
+  pythonURI = "http://localhost:8888";
+} else if (location.hostname === "127.0.0.1") {
+  pythonURI = "http://127.0.0.1:8888";
+} else {
+  pythonURI = "https://autonomous.stu.nighthawkcodingsociety.com";
+}
+
+export const fetchOptions = {
+  method: 'GET',
+  mode: 'cors',
+  cache: 'default',
+  credentials: 'include',
+  headers: {
+    'Content-Type': 'application/json',
+    'X-Origin': 'client'
+  }
+};
+```
+
+<Warning>
+For local development with API features, ensure the backend server is running on port 8888, or update the configuration accordingly.
+</Warning>
+
+## Troubleshooting
+
+### Common Issues
+
+<Accordion title="Port Already in Use">
+  If port 4887 is occupied:
+  
+  ```bash
+  make stop  # Kill processes on the port
+  # Or use a different port:
+  make PORT=4000
+  ```
+</Accordion>
+
+<Accordion title="Bundle Install Fails">
+  Ensure you have the correct Ruby version:
+  
+  ```bash
+  ruby --version  # Should be 3.1+
+  gem install bundler
+  bundle install
+  ```
+  
+  On some systems, you may need:
+  ```bash
+  bundle install --path vendor/bundle
+  ```
+</Accordion>
+
+<Accordion title="Notebook Conversion Errors">
+  If notebook conversion fails:
+  
+  ```bash
+  # Ensure Python dependencies are installed
+  pip install -r requirements.txt
+  
+  # Check for corrupt notebooks
+  find _notebooks -name '*.ipynb' -exec jupyter nbconvert --to markdown {} \;
+  ```
+</Accordion>
+
+<Accordion title="CSS/JS Not Loading">
+  Ensure all asset paths use `{{site.baseurl}}`:
+  
+  ```html
+  <!-- Correct -->
+  <link rel="stylesheet" href="{{site.baseurl}}/navigation/findBestRoute/map.css">
+  
+  <!-- Incorrect -->
+  <link rel="stylesheet" href="/navigation/findBestRoute/map.css">
+  ```
+</Accordion>
+
+<Accordion title="API CORS Errors">
+  The backend must have CORS enabled for the frontend domain:
+  
+  ```python
+  # Backend should allow:
+  Access-Control-Allow-Origin: https://ahaanv19.github.io
+  Access-Control-Allow-Credentials: true
+  ```
+</Accordion>
+
+## Production Checklist
+
+Before deploying to production:
+
+- [ ] Test all routes locally with `make server`
+- [ ] Verify API endpoints are accessible
+- [ ] Check that all images and assets load correctly
+- [ ] Test responsive design on mobile devices
+- [ ] Ensure geolocation permissions work in target browsers
+- [ ] Validate all forms submit successfully
+- [ ] Review and update `_config.yml` settings
+- [ ] Test GitHub Actions workflow on a feature branch
+- [ ] Clear browser cache to test fresh deployment
+
+## Advanced Configuration
+
+### Custom Domain
+
+To use a custom domain with GitHub Pages:
+
+1. Add a `CNAME` file to the repository root:
+   ```
+   powayauto.com
+   ```
+
+2. Update `_config.yml`:
+   ```yaml
+   url: "https://powayauto.com"
+   baseurl: ""
+   ```
+
+3. Configure DNS with your domain provider
+
+### Environment Variables
+
+For sensitive configuration, use environment variables:
+
+```javascript
+const API_KEY = process.env.MAPS_API_KEY || 'default-key';
+```
+
+In GitHub Actions:
+
+```yaml
+env:
+  MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}
+```
+
+## Continuous Integration
+
+The GitHub Actions workflow provides:
+
+- **Automated builds** on every push
+- **Dependency caching** for faster builds
+- **Python notebook conversion** before building
+- **Artifact upload** for deployment
+- **Concurrent deployment prevention** to avoid conflicts
+
+<Tip>
+Monitor the Actions tab in GitHub to track deployment status and debug any build failures.
+</Tip>
+
+## Next Steps
+
+After deployment:
+
+1. **Monitor Usage**: Check GitHub Pages analytics
+2. **Update Content**: Add new features and documentation
+3. **Optimize Performance**: Minimize assets, enable caching
+4. **Gather Feedback**: Collect user input for improvements
+5. **Iterate**: Continuously enhance based on real-world usage
+
+For feature usage instructions, see the [Quickstart Guide](/quickstart).

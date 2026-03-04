@@ -1,0 +1,215 @@
+---
+title: Incidents API
+description: Report and retrieve traffic incidents in real-time
+---
+
+## Report Incident
+
+<RequestExample>
+```bash POST /api/incidents
+curl -X POST https://autonomous.stu.nighthawkcodingsociety.com/api/incidents \
+  -H "Content-Type: application/json" \
+  -d '{
+    "location": "Poway Rd & Civic Center Dr",
+    "type": "accident",
+    "details": "Two-car collision blocking right lane"
+  }'
+```
+</RequestExample>
+
+Reports a new traffic incident to help other drivers and autonomous vehicles navigate safely.
+
+### Request Body
+
+<ParamField body="location" type="string" required>
+  Street name or intersection where the incident occurred
+</ParamField>
+
+<ParamField body="type" type="string" required>
+  Type of incident. Common values:
+  - `accident` - Vehicle collision
+  - `blockage` - Road obstruction
+  - `construction` - Construction zone
+  - `hazard` - Road hazard (debris, potholes, etc.)
+  - `weather` - Weather-related issue
+</ParamField>
+
+<ParamField body="details" type="string">
+  Optional additional information about the incident
+</ParamField>
+
+### Response
+
+<ResponseField name="message" type="string">
+  Confirmation message
+</ResponseField>
+
+<ResponseField name="id" type="number">
+  Unique identifier for the reported incident
+</ResponseField>
+
+<ResponseField name="timestamp" type="string">
+  ISO 8601 timestamp when the incident was reported
+</ResponseField>
+
+### Success Response
+
+```json
+{
+  "message": "Incident reported successfully",
+  "id": 123,
+  "timestamp": "2026-03-04T15:30:00Z"
+}
+```
+
+### Error Response
+
+```json
+{
+  "error": "Location is required"
+}
+```
+
+## Get Recent Incidents
+
+<RequestExample>
+```bash GET /api/incidents
+curl https://autonomous.stu.nighthawkcodingsociety.com/api/incidents \
+  -H "Content-Type: application/json"
+```
+</RequestExample>
+
+Retrieves a list of recent traffic incidents in the Poway area.
+
+### Response
+
+Returns an array of incident objects, sorted by most recent first.
+
+<ResponseField name="[].id" type="number">
+  Unique incident identifier
+</ResponseField>
+
+<ResponseField name="[].location" type="string">
+  Street or intersection location
+</ResponseField>
+
+<ResponseField name="[].type" type="string">
+  Type of incident (accident, blockage, construction, hazard, weather)
+</ResponseField>
+
+<ResponseField name="[].details" type="string">
+  Additional information about the incident (may be empty)
+</ResponseField>
+
+<ResponseField name="[].timestamp" type="string">
+  ISO 8601 timestamp when reported
+</ResponseField>
+
+<ResponseField name="[].status" type="string">
+  Current status: `active`, `resolved`, or `expired`
+</ResponseField>
+
+### Success Response
+
+```json
+[
+  {
+    "id": 123,
+    "location": "Poway Rd & Civic Center Dr",
+    "type": "accident",
+    "details": "Two-car collision blocking right lane",
+    "timestamp": "2026-03-04T15:30:00Z",
+    "status": "active"
+  },
+  {
+    "id": 122,
+    "location": "Community Rd",
+    "type": "construction",
+    "details": "Lane closure for roadwork",
+    "timestamp": "2026-03-04T14:00:00Z",
+    "status": "active"
+  }
+]
+```
+
+### Empty Response
+
+When no active incidents:
+
+```json
+[]
+```
+
+## Real Implementation
+
+From `navigation/traffic.html:73-103`:
+
+### Reporting an Incident
+
+```javascript
+document.getElementById('incidentForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const location = document.getElementById('location').value;
+  const type = document.getElementById('type').value;
+  const details = document.getElementById('details').value;
+
+  const res = await fetch('https://autonomous.stu.nighthawkcodingsociety.com/api/incidents', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ location, type, details })
+  });
+
+  const data = await res.json();
+  document.getElementById('statusMessage').innerText = data.message || 'Incident reported.';
+  document.getElementById('incidentForm').reset();
+  loadIncidents(); // refresh list
+});
+```
+
+### Loading Recent Incidents
+
+```javascript
+async function loadIncidents() {
+  const res = await fetch('https://autonomous.stu.nighthawkcodingsociety.com/api/incidents');
+  const data = await res.json();
+
+  const list = document.getElementById('incidentList');
+  list.innerHTML = '';
+  data.forEach((incident) => {
+    list.innerHTML += `<li><strong>${incident.type}</strong> at <em>${incident.location}</em><br>${incident.details || ''}</li>`;
+  });
+}
+
+loadIncidents();
+```
+
+## Use Cases
+
+### Traffic Awareness
+Display real-time incidents on navigation maps to help drivers avoid problem areas.
+
+### Route Planning
+Integrate with the [Routes API](/api/routes) to automatically avoid streets with active incidents.
+
+### Autonomous Vehicle Safety
+Provide incident data to autonomous vehicle systems for safer navigation decisions.
+
+### Community Reporting
+Allow users to contribute to a shared incident database for improved traffic awareness.
+
+## Auto-Refresh Pattern
+
+For real-time updates, implement polling:
+
+```javascript
+// Refresh incidents every 30 seconds
+setInterval(loadIncidents, 30000);
+```
+
+## Incident Lifecycle
+
+- **Active**: Recently reported and currently affecting traffic
+- **Resolved**: Incident has been cleared
+- **Expired**: Automatically marked expired after 2 hours with no updates
+
+Only `active` incidents are typically displayed in navigation interfaces.
