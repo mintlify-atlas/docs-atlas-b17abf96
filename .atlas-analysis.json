@@ -1,0 +1,84 @@
+{
+  "projectType": "frontend",
+  "projectName": "Poway Auto",
+  "projectDescription": "An intelligent route planning and navigation application for Poway residents with traffic-aware routing and location management.",
+  "theme": "mint",
+  "primaryColor": "#7C3AED",
+  "lightColor": "#9333EA",
+  "darkColor": "#6D28D9",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Getting Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "deployment"
+            ]
+          },
+          {
+            "group": "Core Features",
+            "pages": [
+              "features/route-finding",
+              "features/location-verification",
+              "features/favorite-locations",
+              "features/daily-routine",
+              "features/traffic-reporting"
+            ]
+          },
+          {
+            "group": "Components",
+            "pages": [
+              "components/map-integration",
+              "components/routing-engine",
+              "components/location-manager"
+            ]
+          },
+          {
+            "group": "Development",
+            "pages": [
+              "development/project-structure",
+              "development/api-integration",
+              "development/configuration"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "API Endpoints",
+            "pages": [
+              "api/overview",
+              "api/routes",
+              "api/locations",
+              "api/incidents"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Traffic-aware route optimization with real-time data",
+    "Location verification for Poway residents",
+    "Favorite locations management with quick access",
+    "Daily routine scheduling with map visualization",
+    "Traffic incident reporting and tracking",
+    "Interactive Leaflet-based map interface",
+    "Multi-mode transportation routing (driving, walking, bicycling, transit)"
+  ],
+  "publicApiSurface": [
+    "/api/get_routes - POST route calculation with traffic adjustment",
+    "/api/entries - POST/GET location verification submissions",
+    "/api/incidents - POST/GET traffic incident reports",
+    "Map component with Leaflet integration",
+    "Routing engine with polyline visualization",
+    "Location geocoding and validation",
+    "Daily schedule management with drag-and-drop"
+  ]
+}
